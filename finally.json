@@ -1,0 +1,175 @@
+{
+  
+  "log": {
+    "level": "warn",
+    "timestamp": true
+  },
+
+  "dns": {
+    "servers": [
+      {
+        "tag": "aliDns",
+        "address": "https://dns.alidns.com/dns-query",
+        "address_resolver": "local-udp",
+        "detour": "direct"
+      },
+      {
+        "tag": "proxyDns",
+        "address": "https://dns.google/dns-query",
+        "address_resolver": "local-udp",
+        "detour": "proxy" 
+      },
+      {
+        "tag": "local-udp",
+        "address": "223.5.5.5" 
+      }
+    ],
+    "rules": [
+      
+      {
+        "rule_set": "geosite-cn",
+        "server": "aliDns"
+      },
+      
+      {
+        "rule_set": "geosite-category-ads-all",
+        "server": "block"
+      }
+    ],
+    "final": "proxyDns", 
+    "strategy": "prefer_ipv4",
+    "independent_cache": true,
+    "reverse_mapping": true
+  },
+
+  "inbounds": [
+    {
+      "type": "tun",
+      "tag": "tun-in",
+      "inet4_address": "172.19.0.1/30",
+      "auto_route": true,
+      "strict_route": true,
+      "sniff": true, 
+      "domain_strategy": "prefer_ipv4"
+    }
+  ],
+
+  "outbounds": [
+    {
+      "tag": "proxy",
+      "type": "selector",
+      "outbounds": [
+        "auto",
+        "direct",
+        "hy2"
+        
+      ]
+    },
+    {
+      "tag": "auto",
+      "type": "urltest",
+      "outbounds": [
+        
+        
+      ],
+      "url": "http://www.gstatic.com/generate_204",
+      "interval": "10m",
+      "tolerance": 50
+    },
+    {
+      "type": "direct",
+      "tag": "direct"
+    },
+    
+    {
+      "type": "dns",
+      "tag": "dns-out"
+    },
+    
+    {
+      "type": "block",
+      "tag": "block"
+    }
+  ],
+
+  "route": {
+    "rule_set": [
+      {
+        "tag": "geosite-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/cn.srs",
+        "download_detour": "direct"
+      },
+      {
+        "tag": "geoip-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://gh-proxy.com/https://github.com/qljsyph/ruleset-icon/raw/refs/heads/main/sing-box/geoip/China-ASN-combined-ip.srs",
+        "download_detour": "direct"
+      },
+      
+      {
+        "tag": "geosite-category-ads-all",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://gh-proxy.com/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/category-ads-all.srs",
+        "download_detour": "direct"
+      }
+    ],
+    "rules": [
+      
+      {
+        "protocol": "dns",
+        "outbound": "dns-out"
+      },
+      
+      {
+        "rule_set": "geosite-category-ads-all",
+        "outbound": "block"
+      },
+      
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      },
+      
+      {
+        "rule_set": "geosite-cn",
+        "outbound": "direct"
+      },
+      
+      {
+        "rule_set": "geoip-cn",
+        "outbound": "direct"
+      },
+      
+      {
+        "clash_mode": "Global",
+        "outbound": "proxy"
+      },
+      {
+        "clash_mode": "Direct",
+        "outbound": "direct"
+      }
+    ],
+    "final": "proxy", 
+    "auto_detect_interface": true
+  },
+
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "path": "./cache.db"
+      
+    },
+    "clash_api": {
+      "external_controller": "0.0.0.0:9090",
+      "external_ui": "ui",
+      "external_ui_download_url": "https://gh-proxy.com/https://github.com/Zephyruso/zashboard/archive/refs/heads/gh-pages.zip",
+      "external_ui_download_detour": "direct",
+      "secret": "",
+      "default_mode": "rule"
+    }
+  }
+}
